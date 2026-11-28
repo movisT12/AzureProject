@@ -1,0 +1,16 @@
+{
+	"name": "DataFactoryMovis",
+	"properties": {
+		"trustModeClaimForMi": {
+			"value": "Disabled",
+			"editable": true,
+			"isExplicitlySet": false
+		}
+	},
+	"location": "eastus",
+	"identity": {
+		"type": "SystemAssigned",
+		"principalId": "8e6c7bc4-d5a5-4180-84a4-c763ee126a32",
+		"tenantId": "6753a3e0-fc77-4241-8fec-2b8ee4414da1"
+	}
+}
