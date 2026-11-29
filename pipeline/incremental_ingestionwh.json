@@ -31,7 +31,7 @@
 					"source": {
 						"type": "AzureSqlSource",
 						"sqlReaderQuery": {
-							"value": "SELECT *\nFROM @{pipeline().parameters.schema}.@{pipeline().parameters.table}\nWHERE @{pipeline().parameters.cdc_column} > '@{activity('last_cdc').output.firstRow.cdc}'",
+							"value": "SELECT *\nFROM [@{pipeline().parameters.schema}].[@{pipeline().parameters.table}]\nWHERE [@{pipeline().parameters.cdc_column}] > '@{if(empty(pipeline().parameters.fromDate), activity('last_cdc').output.firstRow.cdc, pipeline().parameters.fromDate)}'",
 							"type": "Expression"
 						},
 						"queryTimeout": "02:00:00",
@@ -300,6 +300,9 @@
 				"type": "string"
 			},
 			"cdc_column": {
+				"type": "string"
+			},
+			"fromDate": {
 				"type": "string"
 			}
 		},
