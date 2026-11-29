@@ -38,7 +38,7 @@
 								"source": {
 									"type": "AzureSqlSource",
 									"sqlReaderQuery": {
-										"value": "SELECT *\nFROM [@{pipeline().parameters.schema}].[@{pipeline().parameters.table}]\nWHERE [@{pipeline().parameters.cdc_column}] > '@{if(empty(pipeline().parameters.fromDate), activity('last_cdc').output.firstRow.cdc, pipeline().parameters.fromDate)}'",
+										"value": "SELECT *\nFROM [@{item().schema}].[@{item().table}]\nWHERE [@{item().cdc_column}] > '@{if(empty(item().fromDate), activity('last_cdc').output.firstRow.cdc, item().fromDate)}'",
 										"type": "Expression"
 									},
 									"queryTimeout": "02:00:00",
@@ -176,10 +176,13 @@
 												"parameters": {
 													"container": "bronze",
 													"folder": {
-														"value": "@pipeline().parameters.table",
+														"value": "@item().table",
 														"type": "Expression"
 													},
-													"file": "@concat (pipeline().parameters.table,variables('current'))"
+													"file": {
+														"value": "@concat (item().table,variables('current'))",
+														"type": "Expression"
+													}
 												}
 											},
 											"enableLogging": false,
@@ -287,7 +290,7 @@
 												{
 													"type": "Query",
 													"text": {
-														"value": "select MAX(@{pipeline().parameters.cdc_column}) as cdc_max\nfrom @{pipeline().parameters.schema}.@{pipeline().parameters.table}",
+														"value": "select MAX(@{item().cdc_column}) as cdc_max\nfrom @{item().schema}.@{item().table}",
 														"type": "Expression"
 													}
 												}
@@ -303,17 +306,40 @@
 			}
 		],
 		"parameters": {
-			"schema": {
-				"type": "string"
-			},
-			"table": {
-				"type": "string"
-			},
-			"cdc_column": {
-				"type": "string"
-			},
-			"fromDate": {
-				"type": "string"
+			"loop": {
+				"type": "array",
+				"defaultValue": [
+					{
+						"schema": "dbo",
+						"table": "DimUser",
+						"cdc_col": "updated_at",
+						"from_date": ""
+					},
+					{
+						"schema": "dbo",
+						"table": "DimTrack",
+						"cdc_col": "updated_at",
+						"from_date": ""
+					},
+					{
+						"schema": "dbo",
+						"table": "DimDate",
+						"cdc_col": "date",
+						"from_date": ""
+					},
+					{
+						"schema": "dbo",
+						"table": "DimArtist",
+						"cdc_col": "updated_at",
+						"from_date": ""
+					},
+					{
+						"schema": "dbo",
+						"table": "FactStream",
+						"cdc_col": "stream_timestamp",
+						"from_date": ""
+					}
+				]
 			}
 		},
 		"variables": {
