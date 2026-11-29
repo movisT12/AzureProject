@@ -3,7 +3,7 @@
 	"properties": {
 		"activities": [
 			{
-				"name": "Copy data1",
+				"name": "data fetch and dump",
 				"type": "Copy",
 				"dependsOn": [
 					{
@@ -67,6 +67,7 @@
 						"referenceName": "Parquet_dynamic",
 						"type": "DatasetReference",
 						"parameters": {
+							"container": "bronze",
 							"folder": {
 								"value": "@pipeline().parameters.table",
 								"type": "Expression"
@@ -136,7 +137,7 @@
 				"type": "Copy",
 				"dependsOn": [
 					{
-						"activity": "Copy data1",
+						"activity": "max_data",
 						"dependencyConditions": [
 							"Succeeded"
 						]
@@ -157,7 +158,7 @@
 							{
 								"name": "cdc",
 								"value": {
-									"value": "nienc",
+									"value": "@activity('max_data').output.resultSets[0].rows[0].cdc_max",
 									"type": "Expression"
 								}
 							}
@@ -204,6 +205,42 @@
 						}
 					}
 				]
+			},
+			{
+				"name": "max_data",
+				"type": "Script",
+				"dependsOn": [
+					{
+						"activity": "data fetch and dump",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"linkedServiceName": {
+					"referenceName": "AzureSqlDatabase",
+					"type": "LinkedServiceReference"
+				},
+				"typeProperties": {
+					"scripts": [
+						{
+							"type": "Query",
+							"text": {
+								"value": "select MAX(@{pipeline().parameters.cdc_column}) as cdc_max\nfrom @{pipeline().parameters.schema}.@{pipeline().parameters.table}",
+								"type": "Expression"
+							}
+						}
+					],
+					"scriptBlockExecutionTimeout": "02:00:00"
+				}
 			}
 		],
 		"parameters": {
