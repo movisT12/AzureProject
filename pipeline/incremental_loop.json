@@ -15,7 +15,7 @@
 					"isSequential": true,
 					"activities": [
 						{
-							"name": "data fetch and dump",
+							"name": "db to datalake",
 							"type": "Copy",
 							"dependsOn": [
 								{
@@ -121,7 +121,10 @@
 									"type": "DatasetReference",
 									"parameters": {
 										"container": "bronze",
-										"folder": "cdc",
+										"folder": {
+											"value": "@item().folder",
+											"type": "Expression"
+										},
 										"file": "cdc.json"
 									}
 								}
@@ -149,7 +152,7 @@
 							"type": "IfCondition",
 							"dependsOn": [
 								{
-									"activity": "data fetch and dump",
+									"activity": "db to datalake",
 									"dependencyConditions": [
 										"Succeeded"
 									]
@@ -257,7 +260,10 @@
 												"type": "DatasetReference",
 												"parameters": {
 													"container": "bronze",
-													"folder": "cdc",
+													"folder": {
+														"value": "@item().folder",
+														"type": "Expression"
+													},
 													"file": "empty.json"
 												}
 											}
@@ -268,7 +274,10 @@
 												"type": "DatasetReference",
 												"parameters": {
 													"container": "bronze",
-													"folder": "cdc",
+													"folder": {
+														"value": "@item().folder",
+														"type": "Expression"
+													},
 													"file": "cdc.json"
 												}
 											}
@@ -345,6 +354,12 @@
 						"from_date": ""
 					}
 				]
+			},
+			"folder": {
+				"type": "string"
+			},
+			"file": {
+				"type": "string"
 			}
 		},
 		"variables": {
