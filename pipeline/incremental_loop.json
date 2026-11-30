@@ -261,7 +261,7 @@
 												"parameters": {
 													"container": "bronze",
 													"folder": {
-														"value": "@item().table",
+														"value": "@concat(item().table,'_cdc')",
 														"type": "Expression"
 													},
 													"file": "empty.json"
@@ -275,7 +275,7 @@
 												"parameters": {
 													"container": "bronze",
 													"folder": {
-														"value": "@item().table",
+														"value": "@concat(item().table,'_cdc')",
 														"type": "Expression"
 													},
 													"file": "cdc.json"
