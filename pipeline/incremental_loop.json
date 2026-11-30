@@ -161,7 +161,7 @@
 							"userProperties": [],
 							"typeProperties": {
 								"expression": {
-									"value": "@greater(activity('data fetch and dump').output.dataRead,0)",
+									"value": "@greater(activity('db to datalake').output.dataRead,0)",
 									"type": "Expression"
 								},
 								"ifFalseActivities": [
