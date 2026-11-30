@@ -43,7 +43,7 @@
 								"source": {
 									"type": "AzureSqlSource",
 									"sqlReaderQuery": {
-										"value": "SELECT *\nFROM [@{item().schema}].[@{item().table}]\nWHERE [@{item().cdc_column}] > '@{if(empty(item().fromDate), activity('last_cdc').output.firstRow.cdc, item().fromDate)}'",
+										"value": "SELECT *\nFROM [@{item().schema}].[@{item().table}]\nWHERE [@{item().column_cdc}] > '@{if(empty(item().fromDate), activity('last_cdc').output.firstRow.cdc, item().fromDate)}'",
 										"type": "Expression"
 									},
 									"queryTimeout": "02:00:00",
@@ -81,7 +81,7 @@
 									"parameters": {
 										"container": "bronze",
 										"folder": {
-											"value": "@item().parameters.table",
+											"value": "@item().table",
 											"type": "Expression"
 										},
 										"file": {
@@ -122,7 +122,7 @@
 									"parameters": {
 										"container": "bronze",
 										"folder": {
-											"value": "@item().folder",
+											"value": "@concat(item().table,'_cdc')",
 											"type": "Expression"
 										},
 										"file": "cdc.json"
@@ -354,12 +354,6 @@
 						"from_date": ""
 					}
 				]
-			},
-			"folder": {
-				"type": "string"
-			},
-			"file": {
-				"type": "string"
 			}
 		},
 		"variables": {
